@@ -692,20 +692,26 @@ story.addEventListener('click',e=>{
 const PETAL=['#f3cfc6','#e9b3a8','#f8e6df','#dd9688','#eec3a4','#fff4ee']
 function petal(c,x,y,s,a,col,flat){c.save();c.translate(x,y);c.rotate(a);c.scale(1,flat);c.fillStyle=col;c.beginPath();c.moveTo(0,s);c.bezierCurveTo(-s*1.05,s*.25,-s*.8,-s*.95,-s*.16,-s*.86);c.lineTo(0,-s*.62);c.lineTo(s*.16,-s*.86);c.bezierCurveTo(s*.8,-s*.95,s*1.05,s*.25,0,s);c.fill();c.restore()}
 DRIFT.shundei={n:[11,24],make:()=>({s:5+Math.random()*5,v:.55+Math.random()*.5,a:.9,c:PETAL[Math.random()*6|0],r:Math.random()*6}),draw:(c,x,f)=>petal(c,x+Math.sin(f.p*.8)*22,f.y,f.s,f.r+f.p*1.1,f.c,.45+.5*Math.abs(Math.sin(f.p*1.7)))}
-const pile=document.createElement('canvas');pile.id='pile';pile.setAttribute('aria-hidden','true');let heap=[],heapN=-1,heapTop=0
-function pileDraw(){
- if(work()!=='shundei'||calm()){pile.remove();heapTop=0;heapN=-1;return}
- if(!pile.isConnected)document.body.append(pile)
+const pile=document.createElement('canvas');pile.id='pile';pile.setAttribute('aria-hidden','true')
+const FULL=120 // 積もりきるまでの秒数
+let heap=[],heapN=0,heapT=0,heapTimer=0
+function pileClear(){clearInterval(heapTimer);heapTimer=0;heapT=heapN=0;pile.remove()}
+function pileSize(){ // 大きさが変わったら、積もった分を並べ直す
  const W=innerWidth,H=96,k=Math.min(devicePixelRatio||1,2),total=Math.round(Math.min(900,W*.75))
- if(heap.length!==total){let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647
-  heap=Array.from({length:total},(_,i)=>{const t=i/total,x=rnd(),edge=Math.abs(x-.5)*2,h=(W<700?26:44)*(.35+.65*edge**1.6)*t;return{x,y:H+3-h*(.6+rnd()*.55),s:6+rnd()*5,a:rnd()*6.3,c:PETAL[rnd()*6|0],f:.45+rnd()*.4}});heapN=-1}
- const p=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));heapTop=Math.max(heapTop,p)
- const n=Math.round(total*heapTop);if(n===heapN&&pile.width===Math.round(W*k))return
- pile.width=Math.round(W*k);pile.height=H*k;heapN=n
- const c=pile.getContext('2d');c.setTransform(k,0,0,k,0,0);c.shadowColor='#7a463a55';c.shadowBlur=2*k;c.shadowOffsetY=k
- for(let i=0;i<n;i++){const o=heap[i];petal(c,o.x*W,o.y,o.s,o.a,o.c,o.f)}
+ let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647
+ heap=Array.from({length:total},(_,i)=>{const t=i/total,x=rnd(),edge=Math.abs(x-.5)*2,h=(W<700?26:44)*(.35+.65*edge**1.6)*t;return{x:x*W,y:H+3-h*(.6+rnd()*.55),s:6+rnd()*5,a:rnd()*6.3,c:PETAL[rnd()*6|0],f:.45+rnd()*.4}})
+ pile.width=Math.round(W*k);pile.height=H*k;const c=pile.getContext('2d');c.setTransform(k,0,0,k,0,0);c.shadowColor='#7a463a55';c.shadowBlur=2*k;c.shadowOffsetY=k;heapN=0;pileGrow()
 }
-addEventListener('scroll',pileDraw,{passive:true});addEventListener('resize',pileDraw)
+function pileGrow(){
+ const c=pile.getContext('2d'),n=Math.round(heap.length*Math.min(1,heapT/FULL))
+ for(;heapN<n;heapN++){const o=heap[heapN];petal(c,o.x,o.y,o.s,o.a,o.c,o.f)}
+}
+function pileStart(){
+ if(heapTimer||calm())return
+ document.body.append(pile);pileSize()
+ heapTimer=setInterval(()=>{if(document.hidden)return;heapT+=.2;pileGrow();if(heapT>=FULL){clearInterval(heapTimer);heapTimer=-1}},200)
+}
+addEventListener('resize',()=>{if(pile.isConnected)pileSize()})
 
 // 8 対決：白と黒がぶつかり、題字が現れる
 function duel(){
@@ -718,7 +724,7 @@ function duel(){
 }
 // 作品を開いたときに、その作品の仕掛けを始める
 let onWork=''
-function workChanged(){const w=work();if(w===onWork)return;onWork=w;heapTop=0;heapN=-1;document.querySelector('.duel')?.remove();pileDraw();if(w==='taiketsu')duel()}
+function workChanged(){const w=work();if(w===onWork)return;onWork=w;document.querySelector('.duel')?.remove();pileClear();if(w==='shundei')pileStart();if(w==='taiketsu')duel()}
 new MutationObserver(workChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-work']})
 workChanged();snowStart()
 </script></body></html>
