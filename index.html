@@ -1006,7 +1006,7 @@ function avalonSetup(){
  deal(true)
 }
 Object.assign(SETUP,{douka:doukaSetup,yumenokuni:yumeSetup,avalon:avalonSetup})
-if(SETUP[work()]){delete story.dataset.done;decorate()}
+decorate() // すでに準備ずみのページでは何もしない
 
 // ===== 作品の仕掛け その3 =====
 // Eternal Oath：封蝋を押すと招待状が開き、中の絵が表紙になる。1回の訪問につき1度だけ
@@ -1076,5 +1076,5 @@ function memoriaSetup(){
 Object.assign(SETUP,{'eternal-oath':oathSetup,memoria:memoriaSetup})
 // 招待状を開く前に別のページへ移ったときも、必ずスクロールできる状態に戻す
 new MutationObserver(()=>{if(!story.querySelector('.invite'))document.documentElement.style.overflow=''}).observe(story,{childList:true})
-if(SETUP[work()]){delete story.dataset.done;decorate()}
+decorate() // すでに準備ずみのページでは何もしない
 </script></body></html>
