@@ -525,7 +525,10 @@ body:is(.entering,.aruku) .haji{display:none}
  #nenpyo .erabu:before{background:linear-gradient(#0000,#0a0402d8 70%,#0a0402f2)}}
 .na_{position:absolute;left:calc(var(--p)*(1364 - 1628 + var(--o)));top:calc(var(--p)*349);transform:translate(-50%,-50%);font-size:calc(var(--p)*34.3);letter-spacing:.12em;color:#ffedc3;text-shadow:0 2px 4px #100501,0 0 12px #1b0603;white-space:nowrap}
 @media(max-aspect-ratio:1/1){.na_{top:calc(var(--p)*262);font-size:calc(var(--p)*62)}}
-.rouka_ .fuda{max-width:none;white-space:nowrap}
+.rouka_ .saku{width:calc(var(--p)*var(--w))}
+.rouka_ .fuda{max-width:100%;text-wrap:balance}.rouka_ .fuda time{white-space:nowrap}
+html[lang=en] .rouka_ .fuda{font-family:"LS En",Georgia,serif;font-size:max(12.5px*var(--f,1),calc(var(--p)*20));line-height:1.2;letter-spacing:.01em}
+html[lang=en] .rouka_ .fuda time{margin-top:.15em}
 @media(max-aspect-ratio:1/1){body.aruku #museum:after{content:"";position:fixed;z-index:3;left:0;right:0;top:0;height:64px;background:#0a0402;pointer-events:none}}
 /* 腰板は、柱から柱までにちょうど収まる枚数で張る */
 .ita,#nenpyo .toshi:last-of-type:after{position:absolute;top:calc(var(--p)*745);height:calc(var(--p)*183);background:linear-gradient(#0000,#0003),var(--kosi) 0 0/calc(var(--p)*376) 100% round no-repeat;pointer-events:none}
@@ -1802,7 +1805,7 @@ const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2
  const groups=years.map(y=>[String(y),L.filter(e=>e.y===y)]).concat([['制作中',catalog.filter(w=>!HI[w.slug]).map(w=>({w}))]])
  // 前の作品から日が空いたぶんだけ、間もあける
  const item=(e,i,a)=>{const wide=e.w.category===0,ma=i?Math.min(160,50+(e.m?(e.m-a[i-1].m)*12:0)):0
-  return `<a class="saku${wide?' yoko':''}" href="#story/${e.w.slug}" draggable="false" style="--ma:${ma};--w:${wide?420:308};--h:${wide?262:308}"><i></i><i></i><b>${cats[e.w.category]}</b><span class="gaku"><img alt="" draggable="false" src="${e.w.image}"></span><span class="fuda"><span>${e.w.name}</span>${e.m?`<time datetime="${e.y}-${String(e.m).padStart(2,0)}-${String(e.d).padStart(2,0)}">${e.m}月${e.d}日</time>`:''}</span></a>`}
+  return `<a class="saku${wide?' yoko':''}" href="#story/${e.w.slug}" draggable="false" style="--ma:${ma};--w:${wide?420:308};--h:${wide?262:308}"><i></i><i></i><b>${cats[e.w.category]}</b><span class="gaku"><img alt="" draggable="false" src="${e.w.image}"></span><span class="fuda"><span class="dai">${nb[e.w.name]||e.w.name}</span>${e.m?`<time datetime="${e.y}-${String(e.m).padStart(2,0)}-${String(e.d).padStart(2,0)}">${e.m}月${e.d}日</time>`:''}</span></a>`}
  S.innerHTML=`<div class="michi" tabindex="-1"><div class="kabe"><div class="oku"></div><span class="na_" aria-hidden="true">TRPG</span><div class="rail"></div>${groups.map(([y,l])=>`<section class="toshi${/\d/.test(y)?'':' mada'}" data-y="${y}"><u class="ita"></u><h2>${y}</h2>${l.map(item).join('')}</section>`).join('')}</div></div><nav class="erabu" aria-label="年を選ぶ">${groups.map(([y])=>`<button type="button">${y}</button>`).join('')}</nav>`
  $('museum').append(S)
  const M=S.querySelector('.michi'),T=[...S.querySelectorAll('.toshi')],B=[...S.querySelectorAll('.erabu button')];let pos=0,cur=-1
