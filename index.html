@@ -414,6 +414,11 @@ body.entering #hall.ana-on .pano{display:none}body.entering #hall.ana-on{backgro
 .frame[data-y]:before{content:attr(data-y);position:absolute;left:-30px;right:-30px;bottom:calc(100% + 40px);text-align:center;font:500 38px/1 "LS En","EB Garamond",Georgia,serif;letter-spacing:.1em;text-indent:.1em;color:#e2c48a;text-shadow:0 1px 2px #000c;pointer-events:none}
 .frame[data-y="制作中"]:before{font-family:"LS Mincho","Yu Mincho","Hiragino Mincho ProN",serif;font-size:31px;letter-spacing:.16em;text-indent:.16em;bottom:calc(100% + 42px)}
 html[lang=en] .frame[data-y="制作中"]:before{content:"In production";font-family:"LS En",Georgia,serif;font-size:32px;letter-spacing:.04em;text-indent:0}
+/* 絵が広がるとき、暗がりも絵の手前で一緒にかぶせる */
+.dark{view-transition-name:yami}::view-transition-group(yami){z-index:3}::view-transition-new(yami){animation-duration:.42s}
+[data-work=douka] .bar{view-transition-name:obi}.wallsw{view-transition-name:suitchi}::view-transition-group(obi),::view-transition-group(suitchi){z-index:4}
+/* 扉のすき間の光だけにして、床には光を落とさない */
+.ajar .beam,.beam_{display:none!important}
 </style><style>
 /* ロビーの大きさは元のまま。廊下は画面の高さに合わせる */
 .lobby #hall,body.entering #hall,body.aruku #hall{--p:calc(max(100vw,min(177.7dvh,116vw))/1672);--t:calc((100dvh - var(--p)*941)*.6 - var(--p)*104)}
@@ -1202,7 +1207,7 @@ function doukaSetup(){
  btn.setAttribute('role','switch');btn.setAttribute('aria-label','明かり')
  const label=()=>{btn.setAttribute('aria-checked',bright);btn.title=bright?'明かりを消す':'明かりをつける'}
  btn.onclick=()=>{bright=!bright;label();dark.getAnimations().forEach(a=>a.cancel());dark.animate(bright?[{opacity:1},{opacity:.45,offset:.12},{opacity:.85,offset:.3},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:bright?950:450,fill:'forwards'})}
- put();label();story.append(dark,btn);dark.animate([{opacity:0},{opacity:bright?0:1}],{duration:bright?1:900,fill:'forwards'})
+ put();label();story.append(dark,btn);dark.animate([{opacity:bright?0:1},{opacity:bright?0:1}],{duration:1,fill:'forwards'}) // 開いた瞬間から暗く。急に暗くならない
 }
 
 // ただ夢の国に行くだけ：風船が昇り、押すと星になってはじける
