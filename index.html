@@ -1997,8 +1997,8 @@ modal.addEventListener('close',()=>$('content').style.minHeight='')
  // 押したときにすぐ渡せるよう、ボタンが見えたら絵を用意しておく
  const youi=slug=>{if(jun?.slug!==slug){jun={slug,b:null};const j=jun;j.p=e_(slug,'image/jpeg').catch(()=>null).then(b=>j.b=b)}return jun}
  // カード用のページが置いてあるか。一度だけ確かめる
- const ARU={},aru=slug=>ARU[slug]??=fetch(new URL('s/'+slug,location.href.split('#')[0]),{method:'HEAD'}).then(r=>r.ok,()=>false)
- const osu=async slug=>{if(await Promise.race([aru(slug),new Promise(r=>setTimeout(r,1500,false))])){const X='https://x.com/intent/post?text='+encodeURIComponent(bun(slug)+'\n')+'&url='+encodeURIComponent(MOTO+'s/'+slug+'?v=2'),n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X;return}
+ const ARU={},aru=slug=>ARU[slug]??=fetch(new URL('works/'+slug,location.href.split('#')[0]),{method:'HEAD'}).then(r=>r.ok,()=>false)
+ const osu=async slug=>{if(await Promise.race([aru(slug),new Promise(r=>setTimeout(r,1500,false))])){const X='https://x.com/intent/post?text='+encodeURIComponent(bun(slug)+'\n')+'&url='+encodeURIComponent(MOTO+'works/'+slug),n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X;return}
   const u=MOTO+'#story/'+slug,t=bun(slug),j=yubi()?youi(slug):{},X='https://x.com/intent/post?text='+encodeURIComponent(t+'\n')+'&url='+encodeURIComponent(u)
   if(yubi()&&navigator.canShare&&j.b){const d={files:[new File([j.b],slug+'.jpg',{type:'image/jpeg'})],text:t+'\n'+u};if(navigator.canShare(d))try{return await navigator.share(d)}catch(e){if(e.name==='AbortError')return}}
   const n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X}
