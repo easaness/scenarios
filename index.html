@@ -977,10 +977,12 @@ onhashchange=()=>{
  const from=shown,to=location.hash.slice(1);shown=to
  if(from===to)return
  if(!document.startViewTransition||calm()||entering||/-(works|help)$/.test(to))return route()
+ if(utsu){const z=utsu.sumi;utsu.cut();if(!z)return route()}
  const a=slugOf(from),b=slugOf(to);let old=null,now=null
  // 入口との行き来は、すぐ次の扉を押せるように軽いフェードだけにする
  if(!a&&!b){route();if(document.body.classList.contains('lobby'))$('hall').animate([{opacity:0},{opacity:1}],320);return}
  if(b&&!a&&!(b==='taiketsu'&&!dueled)&&!(b==='eternal-oath'&&!invited))old=frameEl(b);else if(a&&!b)old=coverEl()
+ if(WK&&!(a&&b)&&(a?beya(to):beya(from)))return utsusu(a,b,old)
  if(old)old.style.viewTransitionName='cover'
  const t=document.startViewTransition(async()=>{
   if(old)old.style.viewTransitionName=''
@@ -1829,6 +1831,31 @@ const KYOKU={hall:'bgm-hall.m4a',isekai:'bgm-isekai.m4a',mystery:'bgm.mp3',trpg:
  // 指を離したときの「押した」扱いで、開いた画像がすぐ閉じたり、仕掛けが動いたりしないように
  addEventListener('click',e=>{if(oshita||performance.now()<made){made=0;e.preventDefault();e.stopImmediatePropagation()}},true)
  addEventListener('contextmenu',e=>{if(h?.yubi||oshita||(d.open&&d.contains(e.target)&&performance.now()<made)){e.preventDefault();nagaoshi()}},true)}
+
+// 作品ページから戻るとき、額の位置と大きさをその場で合わせる（次のコマまで待つと、近づいた大きさのままの額に、引いた大きさの絵が重なって見える）
+{const r=route;route=function(){r();if(room>=0)render()}}
+
+// ===== iPhone・Safari：展示室と作品ページの行き来 =====
+// Safari は、ブラウザの切り替え機能を使っている間、奥行きのある部屋を平らに描いてしまう（額だけ大きくなり、絵が小さく浮く）。
+// ここでは自前で動かす：ページの色でひと呼吸おおい、その下で入れ替え、絵だけを額と表紙の間で運ぶ
+const WK=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent),beya=h=>rooms.includes(h.split('/')[0]);let utsu=null
+const kamiiro=slug=>{try{for(const s of $('paperCSS').sheet.cssRules)if(s.selectorText?.replace(/["']/g,'')==='[data-work='+slug+']'){const v=s.style.getPropertyValue('--bg').trim();if(v)return v}}catch{}return''}
+async function utsusu(a,b,old){
+ const U=utsu={sumi:false,cut(){if(utsu!==U)return;utsu=null;yasumi=Math.max(0,yasumi-1);if(now)now.style.visibility='';L.remove()}};let now=null;yasumi++
+ const L=document.createElement('div'),K=document.createElement('div');L.popover='manual';L.setAttribute('aria-hidden','true')
+ L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;background:'+(b&&kamiiro(b)||getComputedStyle(document.body).backgroundColor);L.append(K);document.body.append(L);L.showPopover()
+ const hayasa=t=>t*slow,owaru=x=>x.finished.catch(()=>{});let r0=null,im=null
+ if(old){r0=old.getBoundingClientRect();im=new Image;im.src=works.concat(catalog).find(w=>w.slug===(a||b)).image;im.style.cssText=`position:absolute;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;object-fit:cover;transform-origin:0 0;will-change:transform`;const t=old.closest('.cover,.pair')&&story.querySelector('.cover img[data-src],.pair img[data-src]');if(t)im.src=t.currentSrc||t.src;await im.decode().catch(()=>{});if(utsu!==U)return;L.append(im)}
+ await owaru(K.animate([{opacity:0},{opacity:1}],{duration:hayasa(150),easing:'ease-out',fill:'forwards'}));if(utsu!==U)return
+ U.sumi=true;route();view.getAnimations().forEach(x=>x.cancel())
+ if(b){const c=story.querySelector('.cover img,.pair img');if(c)await c.decode().catch(()=>{});if(utsu!==U)return}
+ // 入れ替えた画面の準備が済んでから、おおいを外す
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(utsu!==U)return
+ const T=[owaru(K.animate([{opacity:1},{opacity:0}],{duration:hayasa(420),easing:'ease',fill:'forwards'}))]
+ if(im){now=b?coverEl():frameEl(a);if(now){const r=now.getBoundingClientRect();now.style.visibility='hidden';T.push(owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${r.width/r0.width},${r.height/r0.height})`}],{duration:hayasa(560),easing:'cubic-bezier(.4,0,.12,1)',fill:'forwards'})))}else im.animate([{opacity:1},{opacity:0}],{duration:hayasa(300),fill:'forwards'})}
+ await Promise.all(T);if(utsu!==U)return;if(now)now.style.visibility='';await new Promise(r=>requestAnimationFrame(r));U.cut()
+}
+{const r=route;route=function(){if(utsu&&!utsu.sumi)utsu.cut();r()}}
 
 // ===== 初めて回した日。額の上の年・並び順・年表に使う =====
 const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2021-11-8',kizu:'2023-8-23',yorimashi:'2022-12-30',maou:'2023-2-15',taiketsu:'2024-4-5',zip:'2025-5-1',poinsettia:'2023-12-29',memoria:'2025-2-8',agastya:'2025-7-29',douka:'2025-12-4',yumenokuni:'2026-5-16',shundei:'2026-8-22'}
