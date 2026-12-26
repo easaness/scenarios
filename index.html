@@ -1846,16 +1846,30 @@ async function utsusu(a,b,old){
  L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;background:'+(b&&kamiiro(b)||getComputedStyle(document.body).backgroundColor);L.append(K);document.body.append(L);L.showPopover()
  const hayasa=t=>t*slow,owaru=x=>x.finished.catch(()=>{});let r0=null,im=null
  if(old){r0=old.getBoundingClientRect();im=new Image;im.src=works.concat(catalog).find(w=>w.slug===(a||b)).image;im.style.cssText=`position:absolute;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;object-fit:cover;transform-origin:0 0;will-change:transform`;const t=old.closest('.cover,.pair')&&story.querySelector('.cover img[data-src],.pair img[data-src]');if(t)im.src=t.currentSrc||t.src;await im.decode().catch(()=>{});if(utsu!==U)return;L.append(im)}
+ const W_=document.createElement('div');W_.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0';if(im){L.append(W_);W_.append(im)}
  await owaru(K.animate([{opacity:0},{opacity:1}],{duration:hayasa(150),easing:'ease-out',fill:'forwards'}));if(utsu!==U)return
  U.sumi=true;route();view.getAnimations().forEach(x=>x.cancel())
  if(b){const c=story.querySelector('.cover img,.pair img');if(c)await c.decode().catch(()=>{});if(utsu!==U)return}
  // 入れ替えた画面の準備が済んでから、おおいを外す
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(utsu!==U)return
+ // 運んでいる途中で額の場所が変わっても（iPhoneのバーの出入りなど）、いまの場所へ着くように寄せ続ける
+ const tsui=(r,t1)=>{const t0=performance.now(),f=t=>{if(utsu!==U||!now)return;const q=now.getBoundingClientRect(),k=Math.min(1,Math.max(0,(t-t0)/(t1-t0))),e=k*k*(3-2*k),s=1+(q.width/r.width-1)*e,x=(q.left-r.left*q.width/r.width)*e,y=(q.top-r.top*q.width/r.width)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*r.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f)}
  const T=[owaru(K.animate([{opacity:1},{opacity:0}],{duration:hayasa(420),easing:'ease',fill:'forwards'}))]
- if(im){now=b?coverEl():frameEl(a);if(now){const r=now.getBoundingClientRect();now.style.visibility='hidden';T.push(owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${r.width/r0.width},${r.height/r0.height})`}],{duration:hayasa(560),easing:'cubic-bezier(.4,0,.12,1)',fill:'forwards'})))}else im.animate([{opacity:1},{opacity:0}],{duration:hayasa(300),fill:'forwards'})}
- await Promise.all(T);if(utsu!==U)return;if(now)now.style.visibility='';await new Promise(r=>requestAnimationFrame(r));U.cut()
+ if(im){now=b?coverEl():frameEl(a);if(now){const r=now.getBoundingClientRect();now.style.visibility='hidden';tsui(r,performance.now()+hayasa(560));T.push(owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${r.width/r0.width},${r.height/r0.height})`}],{duration:hayasa(560),easing:'cubic-bezier(.4,0,.12,1)',fill:'forwards'})))}else im.animate([{opacity:1},{opacity:0}],{duration:hayasa(300),fill:'forwards'})}
+ await Promise.all(T);if(utsu!==U)return;if(now)now.style.visibility=''
+ // 運んできた絵は、額の絵と重ねたまま薄れさせる
+ if(im&&now)await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(160),easing:'linear',fill:'forwards'}));U.cut()
 }
 {const r=route;route=function(){if(utsu&&!utsu.sumi)utsu.cut();r()}}
+
+// 画面の高さだけが変わったとき（スマホのバーの出入り）、部屋がかくっと動かないように、前の見え方からなめらかにつなぐ
+{let W=innerWidth,H=innerHeight,m=null;const hakaru=()=>{const f=document.querySelector('.frame.lit');return f&&f.offsetWidth?f.getBoundingClientRect():null}
+ const kioku=()=>{if(room>=0&&!entering&&!view.getAnimations().length&&Math.abs(tx-x)+Math.abs(tz-z)<.1)m=hakaru()}
+ const r=render;render=function(){r();kioku()}
+ addEventListener('resize',()=>{const dw=innerWidth-W,dh=innerHeight-H,o=m;W=innerWidth;H=innerHeight;if(room<0||entering||calm()||modal.open){m=null;return}
+  const now=new DOMMatrix(getComputedStyle(view).transform);view.getAnimations().forEach(a=>a.cancel());render();const n=hakaru();m=n;if(!o||!n||dw||!dh||Math.abs(dh)>220)return
+  const s=o.width/n.width,b=view.getBoundingClientRect(),T=now.multiply(new DOMMatrix([s,0,0,s,o.left-b.left-s*(n.left-b.left),o.top-b.top-s*(n.top-b.top)]))
+  view.animate([{transform:T.toString(),transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:380*slow,easing:'cubic-bezier(.3,0,.2,1)'})})}
 
 // ===== 初めて回した日。額の上の年・並び順・年表に使う =====
 const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2021-11-8',kizu:'2023-8-23',yorimashi:'2022-12-30',maou:'2023-2-15',taiketsu:'2024-4-5',zip:'2025-5-1',poinsettia:'2023-12-29',memoria:'2025-2-8',agastya:'2025-7-29',douka:'2025-12-4',yumenokuni:'2026-5-16',shundei:'2026-8-22'}
