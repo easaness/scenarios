@@ -983,7 +983,7 @@ onhashchange=()=>{
  if(!a&&!b){route();if(document.body.classList.contains('lobby'))$('hall').animate([{opacity:0},{opacity:1}],320);return}
  if(b&&!a&&!(b==='taiketsu'&&!dueled)&&!(b==='eternal-oath'&&!invited))old=frameEl(b);else if(a&&!b)old=coverEl()
  const chigau=betsu(a||b);const nen=(a?to:from)==='nenpyo'
- if((WK||chigau||(a||b)==='kizu'&&scars.length)&&!(a&&b)&&(nen||(a?beya(to):beya(from))))return utsusu(a,b,nen&&b?nenE(b):old,nen)
+ if((WK||chigau||(a||b)==='kizu'&&scars.length||a&&soraKawatta())&&!(a&&b)&&(nen||(a?beya(to):beya(from))))return utsusu(a,b,nen&&b?nenE(b):old,nen)
  if(old)old.style.viewTransitionName='cover'
  const t=document.startViewTransition(async()=>{
   if(old)old.style.viewTransitionName=''
@@ -1857,21 +1857,25 @@ const utsushi=()=>{const H=document.createElement('div'),S=H.attachShadow({mode:
  for(const m of story.getAnimations({subtree:true})){const e=m.effect?.target,i=src.indexOf(e);if(i<0||m.effect.pseudoElement)continue;const z=getComputedStyle(e),d=dst[i].style;d.animation='none';for(const k of['opacity','transform','translate','scale','rotate','filter','visibility','clipPath'])d[k]=z[k]}
  const iro=[document.body,de].map(e=>getComputedStyle(e)).find(z=>z.backgroundColor!=='rgba(0, 0, 0, 0)'||z.backgroundImage!=='none')
  H.style.cssText='position:absolute;inset:0';B.append(C);N.append(B);S.append(N);N.style.cssText='position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;overflow:hidden;scroll-behavior:auto;background:'+(iro?iro.background:kamiiro(work()));H.oku=()=>{N.scrollTop=y};H.hyoshi=[...C.querySelectorAll('.cover,.pair .zoom:first-child')][0];return H}
-{const r=route;route=function(){r();if(work()&&!katami&&(WK||betsu(work())))setTimeout(()=>{if(work()&&!utsu)katagami()},900)}}
+{const r=route;route=function(){r();if(work()&&!katami&&(WK||betsu(work())||/^(kizu|aisuru)$/.test(work())))setTimeout(()=>{if(work()&&!utsu)katagami()},900)}}
 // 表紙の上に重なっているもの（なぞった傷・空の時間・砂など）ごと、いま見えている姿を1枚の絵にする
 const sugata=(im,old,b)=>{const L=b?[]:[...(old.closest('.cover')||old.closest('.zoom')||old).querySelectorAll('.over-art')].filter(e=>/^(IMG|CANVAS)$/.test(e.tagName)&&+getComputedStyle(e).opacity>.02&&getComputedStyle(e).visibility!=='hidden'),kizu=b==='kizu'&&scars.length;if(!L.length&&!kizu)return im
  const r=old.getBoundingClientRect(),W=Math.min(1100,Math.round(Math.max(r.width,b?innerWidth*.57:0)*Math.min(devicePixelRatio||1,2))),k=W/r.width,v=document.createElement('canvas');v.width=W;v.height=Math.round(r.height*k);const c=v.getContext('2d');c.imageSmoothingQuality='high'
  try{c.drawImage(im,0,0,v.width,v.height);for(const e of L){const z=getComputedStyle(e),q=e.getBoundingClientRect();c.globalAlpha=+z.opacity;c.globalCompositeOperation=z.mixBlendMode==='normal'?'source-over':z.mixBlendMode;c.drawImage(e,(q.left-r.left)*k,(q.top-r.top)*k,q.width*k,q.height*k)}if(kizu)c.drawImage(scarPaint(document.createElement('canvas'),W),0,0)}catch{return im}return v}
+// 夕方や夜の空にして戻ったとき：その空のまま額に掛かり、しばらくしてゆっくり昼に戻る
+const soraKawatta=()=>work()==='aisuru'&&[...story.querySelectorAll('.cover .sora')].some(e=>+getComputedStyle(e).opacity>.02)
+const nokosu=(k,now,fr,nen)=>{const img=now.tagName==='IMG'?now:null,oya=img?img.parentElement:now;k.getAnimations().forEach(x=>x.cancel());k.className='';k.setAttribute('aria-hidden','true');k.style.cssText='position:absolute;pointer-events:none;'+(img&&nen?`left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`:'inset:0;width:100%;height:100%');oya.append(k)
+ const id=fr?.work,A=k.animate([{opacity:1},{opacity:0}],{duration:2400*slow,delay:900*slow,easing:'ease-in-out',fill:'both'});let owatta=false;A.finished.catch(()=>{}).then(()=>{owatta=true;k.remove()});const f=()=>{if(owatta)return;if(fr&&fr.work!==id||!story.hidden){k.remove();A.cancel();return}requestAnimationFrame(f)};requestAnimationFrame(f)}
 // 押した瞬間から行き先の絵が動き続け、その後ろで画面を入れ替える（入れ替えの間も、止まって見えないように）
 async function utsusu(a,b,old,nen){
  const slug=a||b,w=catalog.find(w=>w.slug===slug),chigau=betsu(slug),hyoshi=(m=>m?fileURL(m[1]):w.image)(/class="(?:cover|pair)[^]*?data-src="([^"]+)"/.exec(pages[slug]||''))
- const key=(b?'s'+slug:nen?'n'+slug:'f'+w.category)+innerWidth,U=utsu={sumi:false,cut(){if(utsu!==U)return;utsu=null;yasumi=Math.max(0,yasumi-1);if(now)now.style.visibility='';modosu();L.remove()}};let now=null,P=null,modosu=()=>{};yasumi++
+ const key=(b?'s'+slug:nen?'n'+slug:'f'+w.category)+innerWidth,U=utsu={sumi:false,cut(){if(utsu!==U)return;utsu=null;yasumi=Math.max(0,yasumi-1);if(KK)KK.style.visibility=KK.style.opacity='';modosu();L.remove()}};let now=null,KK=null,P=null,modosu=()=>{};yasumi++
  const kurai=slug==='douka'&&!bright // 明かりの消えた作品。運んでいる間も、はじめから同じ暗がりの中で
  const L=document.createElement('div'),K=document.createElement('div'),W_=document.createElement('div');L.popover='manual';L.setAttribute('aria-hidden','true')
  L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;opacity:0;background:'+(kurai?'#01050c':kamiiro(slug)||'#120b06');W_.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0';const N=a?utsushi():null;L.append(N||K,W_);document.body.append(L);if(N)L.style.opacity=.001;L.showPopover();N?.oku()
  const hayasa=t=>t*slow,owaru=x=>x.finished.catch(()=>{}),R=r=>({left:r.left,top:r.top,width:r.width,height:r.height}),kaeru=(r,s)=>({left:r.left+r.width*(1-s)/2,top:r.top+r.height*(1-s)/2,width:r.width*s,height:r.height*s})
  const osameru=(r,q)=>{const h=Math.min(r.height,r.width/q),v=h*q;return{left:r.left+(r.width-v)/2,top:r.top+(r.height-h)/2,width:v,height:h}} // 縦横比 q のまま r の中に収める
- const fun=(a&&(!old||chigau))||(b&&b==='eternal-oath'&&!invited)||(b==='taiketsu'&&!dueled);let im=null,s0,g,q=1,t1=0
+ const sora=a&&soraKawatta(),fun=(a&&(!old||chigau))||(b&&b==='eternal-oath'&&!invited)||(b==='taiketsu'&&!dueled);let im=null,s0,g,q=1,t1=0
  if(!fun){im=new Image;let u=b?hyoshi:w.image;if(u.startsWith('@@')&&window.LATE)u=(await LATE)(u);if(utsu!==U)return;im.src=u;await im.decode().catch(()=>{});if(utsu!==U)return
   const r0=old&&R(old.getBoundingClientRect());q=b?im.naturalWidth/im.naturalHeight:w.category===0?16/9:1;if(r0&&Math.abs(r0.width/r0.height/q-1)<.015)q=r0.width/r0.height
   if(old&&!chigau)im=sugata(im,old,b)
@@ -1885,8 +1889,12 @@ async function utsusu(a,b,old,nen){
  if(im&&!onaji)im.animate([{opacity:0},{opacity:1}],{duration:hayasa(110),delay:hayasa(a?0:75),fill:'both'})
  let D=null;if(kurai&&b&&im){const f=g||s0;D=document.createElement('div');D.className='dark';D.style.cssText='view-transition-name:none;opacity:0;--x:'+innerWidth*.5+'px;--y:'+Math.min(innerHeight*.6,f.top+f.width*.3)+'px';L.append(D);D.animate([{opacity:0},{opacity:1}],{duration:hayasa(120),easing:'ease-out',fill:'forwards'})}
  if(N){for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));if(utsu!==U)return;L.style.opacity=''} // 写しがすっかり描けてから表に出す
+ // 縁のぼけは急にかけない：くっきりした絵を上に重ねておき、着くころに薄れさせる
+ if(b&&onaji&&FUCHI[slug]){const G=document.createElement('div'),k=document.createElement(im.tagName);if(im.tagName==='CANVAS'){k.width=im.width;k.height=im.height;k.getContext('2d').drawImage(im,0,0)}else{k.decoding='sync';k.src=im.src;await k.decode().catch(()=>{});if(utsu!==U)return}
+  G.style.cssText=im.style.cssText;for(const q of['maskImage','webkitMaskImage','maskComposite','webkitMaskComposite'])G.style[q]='';for(const e of[im,k]){Object.assign(e.style,{position:'absolute',left:0,top:0,width:'100%',height:'100%',maxWidth:'none',objectFit:'fill',transform:'none',willChange:'auto'})}
+  im.replaceWith(G);G.append(im,k);k.style.willChange='opacity';k.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:hayasa(640),easing:'linear',fill:'forwards'});im=G}
  const T=[];if(im&&g)T.push(tobu(g))
- if(N){await new Promise(r=>requestAnimationFrame(r));if(im&&N.hyoshi){const h=N.hyoshi;if(onaji)h.style.visibility='hidden';else setTimeout(()=>h.style.visibility='hidden',hayasa(110))}} // 写しが描けたら、その下で部屋に入れ替える
+ if(N){await new Promise(r=>requestAnimationFrame(r));if(im&&N.hyoshi){const h=N.hyoshi;if(onaji)h.style.opacity=0;else setTimeout(()=>h.style.opacity=0,hayasa(110))}} // 写しが描けたら、その下で部屋に入れ替える
  else await owaru(K.animate([{opacity:0},{opacity:1}],{duration:hayasa(170),easing:'ease-out',fill:'forwards'}));if(utsu!==U)return
  U.sumi=true;route();view.getAnimations().forEach(x=>x.cancel())
  // 暗がりは二重にしない：運んでいる間はページ側の暗がりを伏せておき、終わりに同じ場所・同じ濃さのものと入れ替える。文字のボタンはそのあとで静かに出す
@@ -1895,15 +1903,16 @@ async function utsusu(a,b,old,nen){
   modosu=()=>{modosu=()=>{};P.style.visibility='';D.remove();B.forEach(e=>{e.style.opacity='';e.animate([{opacity:0},{opacity:1}],{duration:hayasa(320),easing:'ease-out'})})}},O=new MutationObserver(fuseru);O.observe(story,{childList:true});fuseru()}
  if(b){const c=story.querySelector('.cover img,.pair img');if(c)await c.decode().catch(()=>{});if(utsu!==U)return}
  now=im?b?coverEl():nen?nenE(a):frameEl(a):null
- if(now){const r=R(now.getBoundingClientRect());if(Math.abs(r.width/r.height/q-1)>.03)now=null;else{now.style.visibility='hidden';BASHO[key]=r
+ if(now){const r=R(now.getBoundingClientRect());if(Math.abs(r.width/r.height/q-1)>.03)now=null;else{KK=b&&now.closest('.cover')||now;KK.style.visibility='hidden';KK.style.opacity=0;BASHO[key]=r
   if(!g)T.push(tobu(g=osameru(r,q)))
   // いまの場所へ着くように寄せ続ける（iPhoneのバーの出入りなどで、途中で動くことがある）
   const t0=performance.now(),te=Math.max(t1,t0+hayasa(180)),f=t=>{if(utsu!==U||!now)return;const n=now.getBoundingClientRect(),k=Math.min(1,Math.max(0,(t-t0)/(te-t0))),e=k*k*(3-2*k),z=n.width/g.width,s=1+(z-1)*e,x=(n.left-g.left*z)*e,y=(n.top-g.top*z)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*g.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f);T.push(new Promise(r=>setTimeout(r,te-t0)))}}
  if(im&&!now)T.push(owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(200),fill:'forwards'})))
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(utsu!==U)return // 入れ替えた画面が描けてから、色を外す
  T.push(owaru((N||K).animate([{opacity:1},{opacity:0}],{duration:hayasa(a?320:380),easing:'ease-out',fill:'forwards'})))
- await Promise.all(T);if(utsu!==U)return;if(now){now.style.visibility=''
-  if(!(b&&(FUCHI[slug]||slug==='avalon')))await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(a&&im.tagName==='CANVAS'&&slug!=='kizu'?520:160),easing:'linear',fill:'forwards'}))}U.cut()
+ await Promise.all(T);if(utsu!==U)return;if(now){KK.style.visibility=KK.style.opacity=''
+  if(sora&&im.tagName==='CANVAS')nokosu(im,now,now.closest('.frame'),nen)
+  else if(!(b&&(FUCHI[slug]||slug==='avalon')))await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(a&&im.tagName==='CANVAS'&&slug!=='kizu'?300:160),easing:'linear',fill:'forwards'}))}U.cut()
 }
 {const r=route;route=function(){if(utsu&&!utsu.sumi)utsu.cut();r()}}
 
