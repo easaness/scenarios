@@ -516,8 +516,8 @@ body:is(.entering,.aruku) .haji{display:none}
  var(--dam) 0 calc(var(--p)*320)/calc(var(--p)*228) auto}
 .oku:before,.oku:after{content:"";position:absolute;right:calc(100% - 2px);width:calc(var(--p)*900)}
 .oku:before{top:0;height:var(--h);background:var(--ten) 100% 0/calc(var(--p)*354) 100% repeat-x}
-.oku:after{top:var(--h);height:calc(var(--p)*1386);background:var(--lob) calc(var(--p)*-728) 0/calc(var(--p)*2088) calc(var(--p)*1157) no-repeat,var(--yukas) 100% calc(var(--p)*1157)/auto calc(var(--p)*229) repeat-x}
-@media(max-aspect-ratio:1/1){.oku:after{background:var(--lobt) calc(var(--p)*-1058) 0/calc(var(--p)*2858) calc(var(--p)*1157) no-repeat,var(--yukas) 100% calc(var(--p)*1157)/auto calc(var(--p)*229) repeat-x}}
+.oku:after{top:var(--h);height:calc(var(--p)*1386);background:var(--lob) calc(var(--p)*-728 - 2px) 0/calc(var(--p)*2088) calc(var(--p)*1157) no-repeat,var(--yukas) 100% calc(var(--p)*1157)/auto calc(var(--p)*229) repeat-x}
+@media(max-aspect-ratio:1/1){.oku:after{background:var(--lobt) calc(var(--p)*-1058 - 2px) 0/calc(var(--p)*2858) calc(var(--p)*1157) no-repeat,var(--yukas) 100% calc(var(--p)*1157)/auto calc(var(--p)*229) repeat-x}}
 /* 入口の天井も同じ羽目板で続ける */
 @media(min-aspect-ratio:1/1){.panorama:after{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:calc(var(--p)*300);background:var(--ten) calc(var(--p)*1628) 0/calc(var(--p)*354) 100% repeat-x;pointer-events:none}}
 @media(max-aspect-ratio:1/1){#nenpyo .erabu:before{height:24dvh}
@@ -526,7 +526,7 @@ body:is(.entering,.aruku) .haji{display:none}
  .lobby .rooms_:before{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:24dvh;background:linear-gradient(#0000,#0a0402d8 70%,#0a0402f2);pointer-events:none}body.entering:not(.aruku) #museum:before{z-index:41;animation:kie .9s both}@keyframes kie{to{opacity:0}}
  #nenpyo .erabu:before{background:linear-gradient(#0000,#0a0402d8 70%,#0a0402f2)}}
 .na_{position:absolute;left:calc(var(--p)*(1364 - 1628 + var(--o)));top:calc(var(--p)*349);transform:translate(-50%,-50%);font-size:calc(var(--p)*34.3);letter-spacing:.12em;color:#ffedc3;text-shadow:0 2px 4px #100501,0 0 12px #1b0603;white-space:nowrap}
-@media(max-aspect-ratio:1/1){.na_{top:calc(var(--p)*262);font-size:calc(var(--p)*62)}}
+@media(max-aspect-ratio:1/1){.na_{left:calc(var(--p)*(1369 - 1628 + var(--o)));letter-spacing:.1em;top:calc(var(--p)*262);font-size:calc(var(--p)*62)}}
 .rouka_ .saku{width:calc(var(--p)*var(--w))}
 .rouka_ .fuda{max-width:100%;text-wrap:balance}.rouka_ .fuda time{white-space:nowrap}
 html[lang=en] .rouka_ .fuda{font-family:"LS En",Georgia,serif;font-size:max(12.5px*var(--f,1),calc(var(--p)*20));line-height:1.2;letter-spacing:.01em}
@@ -543,6 +543,7 @@ html[lang=en] .rouka_ .fuda time{margin-top:.15em}
  .haji span{font-size:clamp(14px,2.3vw,21px)!important;color:#f0ddb8}.migi:before,.hidari:before{background:radial-gradient(ellipse 100% 50% at 100% 50%,#0a0402c8 0,#0a0402a8 35%,#0a040255 65%,#0a040200 100%)!important}}
 @media(max-aspect-ratio:1/1){.rouka_ .fuda{font-size:max(12px*var(--f,1),calc(var(--p)*22));padding:calc(var(--p)*6) calc(var(--p)*13)}.rouka_ .fuda time{font-size:max(11px*var(--f,1),calc(var(--p)*19))}.rouka_ .saku b{font-size:max(13px*var(--f,1),calc(var(--p)*27))}
  html[lang=en] .rouka_ .fuda{font-size:max(12px*var(--f,1),calc(var(--p)*23))}html[lang=en] .rouka_ .saku b{font-size:calc(var(--p)*24)}}
+body.aruku #nenpyo.iri{pointer-events:auto}
 </style><style id="storyFonts">
 
 
@@ -1855,13 +1856,13 @@ const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2
  let tame=0,tt=0;const oshi=(d,go_)=>{const n=performance.now();if(n-tt>260)tame=0;tt=n;tame+=d;if(tame>140){tame=0;go_()}}
  S.addEventListener('wheel',e=>{if(entering)return;e.preventDefault();const u=e.deltaMode?32:1
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){if(cam.x<2&&e.deltaX<0)return oshi(-e.deltaX*u,()=>location.hash='hall');cam.tx+=e.deltaX*u}else cam.tz=osa(cam.tz-e.deltaY*u*.0009);ugoke()},{passive:false})
- M.addEventListener('pointerdown',e=>{if(e.button||entering||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,tx:cam.tx,tz:cam.tz,l:e.clientX,t:performance.now(),v:0,yubi:e.pointerType!=='mouse',muki:''};moved=false})
+ M.addEventListener('pointerdown',e=>{if(entering&&S.classList.contains('iri'))owari?.();if(e.button||entering||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,tx:cam.tx,tz:cam.tz,l:e.clientX,t:performance.now(),v:0,yubi:e.pointerType!=='mouse',muki:''};moved=false})
  M.addEventListener('pointermove',e=>{if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y
   if(!moved&&Math.abs(dx)+Math.abs(dy)>(g.yubi?9:6)){moved=true;if(g.yubi)g.muki=Math.abs(dy)>Math.abs(dx)*1.3?'tate':'yoko';M.classList.add('tsukamu');try{M.setPointerCapture(e.pointerId)}catch{}}
   if(!moved)return;if(g.muki!=='tate')cam.tx=g.tx-dx/(1+cam.z);if(g.muki!=='yoko')cam.tz=osa(g.tz+(Math.abs(dy)>14?(dy-Math.sign(dy)*14)*.0017:0))
   const n=performance.now(),dt=Math.max(1,n-g.t);g.v=g.v*.7+(g.l-e.clientX)/dt*.3;g.l=e.clientX;g.t=n;ugoke()})
  const hanasu=e=>{if(!g||g.id!==e.pointerId)return;const v=performance.now()-g.t<80&&g.muki!=='tate'?g.v:0;g=null;M.classList.remove('tsukamu');if(!moved)return;setTimeout(()=>moved=false,0)
-  if(upright()?cam.tx-v*-200<-C_.w*.24:cam.tx<-150)return void(location.hash='hall');cam.tx+=v*260;ugoke()}
+  if(upright()?cam.tx-v*-200<-C_.w*.24:cam.tx<-150){nagare=true;setTimeout(()=>nagare=false,150);return void(location.hash='hall')}cam.tx+=v*260;ugoke()}
  M.addEventListener('pointerup',hanasu);M.addEventListener('pointercancel',hanasu);addEventListener('pointerup',hanasu)
  S.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true)
  const KEY_=['w','a','s','d','arrowleft','arrowright','arrowup','arrowdown']
@@ -1889,7 +1890,7 @@ const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2
   if(on){kara=true;document.body.classList.remove('lobby');document.title='年表｜List of scenarios';keys_.clear();g=null;hakaru();if(!entering&&pos<4)pos=tomaru(0,upright());cam.z=cam.tz=entering?0:ZD();kaku(pos);if(!entering)ugoke();if(!was&&!calm()&&!entering)S.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}
   else if(work()&&kara){const b=story.querySelector('.bar a');if(b){b.href='#nenpyo';b.textContent='年表に戻る'}}else{kara=false;pos=0}}
  const trpgX=()=>{if(!upright())return 0;const d=document.querySelector('.door[href="#trpg"]');return d.offsetLeft+d.offsetWidth/2-innerWidth/2}
- let owari=null
+ let owari=null,nagare=false // nagare＝指の勢いのまま動き出すとき
  const aruku=(sx,from,to,ms,fin)=>{ // from,to＝ロビーからの距離。0〜Dはロビー、その先は廊下の中
   entering=true;document.body.classList.add('aruku');hall.scrollLeft=0;hall.getAnimations().forEach(x=>x.cancel());S.getAnimations().forEach(x=>x.cancel());hall.style.transformOrigin=S.style.transformOrigin='0 0' // 扉の動きが残した中心を戻す
   // 絵の物差しで、ロビー(L)から廊下(R)へ。歩きながら大きさもそろえていく
@@ -1897,14 +1898,21 @@ const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2
   const put=q=>{const e=Math.min(1,q/D),u=uL+(uR-uL)*e,x=lx+(rx-lx)*e,y=ly+(ry-ly)*e,h=u/uL,z=u/uR
    hall.style.transform=`translate(${x-PL*h}px,${y-ly*h}px) scale(${h})`;hall.style.visibility=e>=1?'hidden':''
    S.style.transform=e<1?`translate(${x+(off+O)*u}px,${y-ry*z}px) scale(${z})`:'none';kaku(Math.max(0,q-D))}
+  // スマホ：歩くことと引くことを、ひとつの動きにする。境目の手前からは廊下側の絵だけで描けるので、つなぎ目もずれない
+  if(upright()){const uk=cam.x,zk=cam.z,iri=to==='D',a=iri?from:D+uk,b=iri?D+tomaru(0,true):to,za=iri?0:zk,zb=iri?ZD():0,q0=Math.max(a,D-uR*750),q1=iri?b:Math.max(b,D-uR*750),u0=nagare;let id=0;S.classList.toggle('iri',iri)
+   const oku=q=>{if(q<D-uR*750){cam.z=0;put(q);return}hall.style.visibility='hidden';S.style.transform='none'
+     let v=iri?(q-q0)/((b-q0)||1):(a-q)/((a-q1)||1);v=Math.max(0,Math.min(1,v));if(iri&&q0>a)v=v*v*(3-2*v);cam.z=cam.tz=za+(zb-za)*v;cam.x=cam.tx=q-D;egaku()}
+   owari=()=>{cancelAnimationFrame(id);owari=null;hall.style.transform=hall.style.visibility=S.style.transform='';document.body.classList.remove('aruku');S.classList.remove('iri');entering=false;fin();if(!S.hidden){cam.tz=ZD();cam.tx=Math.max(cam.x,tomaru(0,true));ugoke()}}
+   const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/(ms*slow))),e=u0?1-(1-k)**3:(1-Math.cos(Math.PI*k))/2;oku(a+(b-a)*e);if(k<1)id=requestAnimationFrame(f);else owari()}
+   oku(a);id=requestAnimationFrame(f);return}
   let id=0;const a=from==='D'?D+cam.x:from,b=to==='D'?D:to;if(Math.abs(z0)<=.002){cam.z=cam.tz=0;put(a)}else{hall.style.visibility='hidden'}
   owari=()=>{cancelAnimationFrame(id);owari=null;hall.style.transform=hall.style.visibility=S.style.transform='';document.body.classList.remove('aruku');entering=false;fin();if(!S.hidden){cam.tz=ZD();cam.tx=Math.max(cam.x,tomaru(0,upright()));ugoke()}}
   // 近づいた・離れたままなら、先に元の大きさへ戻してから歩き出す（ロビーとの境目がずれないように）
   const mae_=Math.abs(z0)>.002?(140+Math.abs(z0)*500)*slow:0
   const f=t=>{const n=t-t0;if(n<mae_){const k=Math.max(0,n/mae_);cam.z=cam.tz=z0*(1-k*k*(3-2*k));egaku();id=requestAnimationFrame(f);return}
    cam.z=cam.tz=0;const k=Math.min(1,Math.max(0,(n-mae_)/(Math.max(1,ms)*slow))),e=k<.5?4*k*k*k:1-(2-2*k)**3/2;put(a+(b-a)*e);if(k<1)id=requestAnimationFrame(f);else owari()};id=requestAnimationFrame(f)}
- const iku=()=>{const sx=hall.scrollLeft;pos=0;shown='nenpyo';entering=true;document.body.classList.add('aruku');route();HD.animate([{opacity:0},{opacity:0,offset:upright()?.1:.6},{opacity:1}],(upright()?600:1300)*slow);S.querySelector('.erabu').animate([{opacity:0},{opacity:0,offset:upright()?.1:.7},{opacity:1}],(upright()?600:1400)*slow);{const l=upright()?A.offsetLeft-sx:0;aruku(sx,0,'D',upright()?(l<6?0:Math.min(1150,250+l*1.6)):1500,()=>{})}}
- const kaeru=()=>{shown='hall';document.body.classList.add('aruku');const s=cam.x;HD.animate([{opacity:1},{opacity:0,offset:.2},{opacity:0}],{duration:1500*slow});aruku(trpgX(),'D',0,Math.min(2100,(upright()?620:1300)+Math.max(0,s)*.12),()=>{pos=0;route();hall.toDoor?.('trpg');HD.animate([{opacity:0},{opacity:1}],260)})}
+ const iku=()=>{const sx=hall.scrollLeft;pos=0;shown='nenpyo';entering=true;document.body.classList.add('aruku');route();HD.animate([{opacity:0},{opacity:0,offset:upright()?.1:.6},{opacity:1}],(upright()?600:1300)*slow);S.querySelector('.erabu').animate([{opacity:0},{opacity:0,offset:upright()?.1:.7},{opacity:1}],(upright()?600:1400)*slow);{const l=upright()?A.offsetLeft-sx:0;aruku(sx,0,'D',upright()?Math.min(1500,900+l*.7):1500,()=>{if(upright()&&!S.hidden)for(const e of S.querySelectorAll('.erabu,.haji .sp_'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:380,easing:'ease-out'})})}}
+ const kaeru=()=>{shown='hall';document.body.classList.add('aruku');const s=cam.x;HD.animate([{opacity:1},{opacity:0,offset:.2},{opacity:0}],{duration:1500*slow});aruku(trpgX(),'D',0,Math.min(2100,(upright()?900:1300)+Math.max(0,s)*.12),()=>{pos=0;route();hall.toDoor?.('trpg');HD.animate([{opacity:0},{opacity:1}],260)})}
  const h=onhashchange;onhashchange=e=>{const to=location.hash.slice(1);owari?.()
   if(to==='nenpyo'&&shown!=='nenpyo'){if(leaving)leaving(true);if(document.body.classList.contains('lobby')&&!entering&&!calm())return iku();if(room>=0){shown=to;return route()}}
   if(shown==='nenpyo'&&(to===''||to==='hall')&&!calm())return kaeru()
@@ -1915,7 +1923,12 @@ const HI={aisuru:'2021-9-2',ship:'2021-10-1',x8ib:'2021-10-31','eternal-oath':'2
  const lobby=()=>document.body.classList.contains('lobby')&&!work()&&story.hidden&&!entering&&!modal.open
  addEventListener('wheel',e=>{if(lobby()&&!upright()&&Math.abs(e.deltaX)>Math.abs(e.deltaY)&&e.deltaX>0)oshi(e.deltaX,()=>location.hash='nenpyo')},{passive:true})
  // スマホ：扉を通りすぎて廊下の前まで来たら、そのまま歩いて入る
- let tm=0;hall.addEventListener('scroll',()=>{clearTimeout(tm);if(!upright()||!lobby())return;tm=setTimeout(()=>{if(lobby()&&upright()&&hall.scrollLeft>A.offsetLeft-hall.clientWidth*.3)location.hash='nenpyo'},70)},{passive:true})
+ let tm=0,yubi=false,sl=0;const hairu=()=>{if(lobby()&&upright()&&hall.scrollLeft>A.offsetLeft-hall.clientWidth*.45)location.hash='nenpyo'}
+ hall.addEventListener('touchstart',()=>yubi=true,{passive:true});for(const k of['touchend','touchcancel'])addEventListener(k,()=>{yubi=false;sl=hall.scrollLeft},{passive:true})
+ hall.addEventListener('scroll',()=>{clearTimeout(tm);if(!upright()||!lobby())return;const x=hall.scrollLeft,mae=x>sl+1;sl=x
+  // 指を離したあと右へ流れているなら、止まるのを待たずに勢いのまま入る
+  if(!yubi&&mae&&x>A.offsetLeft-hall.clientWidth*.45&&x<A.offsetLeft-4){nagare=true;setTimeout(()=>nagare=false,150);return hairu()}
+  tm=setTimeout(()=>{if(!yubi)hairu()},70)},{passive:true})
  let dx=null;hall.addEventListener('pointerdown',e=>{dx=e.pointerType==='mouse'&&!upright()&&lobby()?e.clientX:null});addEventListener('pointerup',e=>{if(dx!==null&&dx-e.clientX>90&&lobby()){addEventListener('click',x=>{x.preventDefault();x.stopPropagation()},{capture:true,once:true});location.hash='nenpyo'}dx=null})
  hall.addEventListener('dragstart',e=>e.preventDefault())
  addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&lobby()&&!upright()){e.preventDefault();location.hash='nenpyo'}},true)
