@@ -1896,8 +1896,8 @@ async function utsusu(a,b,old,nen){
  // 額の中で動いていた様子（ほこり・きらめき・花火など）も、そのまま写して運び、途中で薄れさせる
  const ugoki=b&&onaji&&old.querySelector?.('.live.on');if(b&&onaji&&(FUCHI[slug]||ugoki)){const G=document.createElement('div'),E=[im],usu=(e,a_)=>{E.push(e);e.style.willChange='opacity';e.animate(a_,{duration:hayasa(640),easing:'linear',fill:'forwards'})}
   G.style.cssText=im.style.cssText;for(const q of['maskImage','webkitMaskImage','maskComposite','webkitMaskComposite'])G.style[q]=''
-  if(FUCHI[slug]){const k=document.createElement(im.tagName);if(im.tagName==='CANVAS'){k.width=im.width;k.height=im.height;k.getContext('2d').drawImage(im,0,0)}else{k.decoding='sync';k.src=im.src;await k.decode().catch(()=>{});if(utsu!==U)return}usu(k,[{opacity:1},{opacity:1,offset:.3},{opacity:0}])}
-  if(ugoki)try{const v=document.createElement('canvas');v.width=ugoki.width;v.height=ugoki.height;const x=v.getContext('2d');x.drawImage(ugoki,0,0);if(slug==='kizu'&&scars.length)x.drawImage(scarPaint(document.createElement('canvas'),v.width),0,0);usu(v,[{opacity:1},{opacity:1,offset:.08},{opacity:0,offset:.6},{opacity:0}])}catch{}
+  if(FUCHI[slug]){const k=document.createElement(im.tagName);if(im.tagName==='CANVAS'){k.width=im.width;k.height=im.height;k.getContext('2d').drawImage(im,0,0)}else{k.decoding='sync';k.src=im.src;await k.decode().catch(()=>{});if(utsu!==U)return}usu(k,[{opacity:1},{opacity:0,offset:.8},{opacity:0}])}
+  if(ugoki)try{const v=document.createElement('canvas');v.width=ugoki.width;v.height=ugoki.height;const x=v.getContext('2d');x.drawImage(ugoki,0,0);if(slug==='kizu'&&scars.length)x.drawImage(scarPaint(document.createElement('canvas'),v.width),0,0);usu(v,[{opacity:1},{opacity:0,offset:.24},{opacity:0}])}catch{}
   im.replaceWith(G);for(const e of E){Object.assign(e.style,{position:'absolute',left:0,top:0,width:'100%',height:'100%',maxWidth:'none',objectFit:'fill',transform:'none'});if(e===im)e.style.willChange='auto';G.append(e)}im=G}
  const T=[];if(im&&g)T.push(tobu(g))
  if(N){await new Promise(r=>requestAnimationFrame(r));if(im&&N.hyoshi){const h=N.hyoshi;if(!onaji)setTimeout(()=>h.style.opacity=0,hayasa(110))}} // 写しが描けたら、その下で部屋に入れ替える
@@ -1912,7 +1912,10 @@ async function utsusu(a,b,old,nen){
  if(now){const r=R(now.getBoundingClientRect());if(Math.abs(r.width/r.height/q-1)>.03)now=null;else{KK=b&&now.closest('.cover')||now;KK.style.visibility='hidden';KK.style.opacity=0;BASHO[key]=r
   if(!g)T.push(tobu(g=osameru(r,q)))
   // いまの場所へ着くように寄せ続ける（iPhoneのバーの出入りなどで、途中で動くことがある）
-  const t0=performance.now(),te=Math.max(t1,t0+hayasa(180)),f=t=>{if(utsu!==U||!now)return;const n=now.getBoundingClientRect(),k=Math.min(1,Math.max(0,(t-t0)/(te-t0))),e=k*k*(3-2*k),z=n.width/g.width,s=1+(z-1)*e,x=(n.left-g.left*z)*e,y=(n.top-g.top*z)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*g.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f);T.push(new Promise(r=>setTimeout(r,te-t0)))}}
+  const t0=performance.now(),te=Math.max(t1,t0+hayasa(180)),f=t=>{if(utsu!==U||!now)return;const n=now.getBoundingClientRect();if(t>te+20){ // 着いたら、拡大縮小を外して本当の場所と大きさにそのまま置く（にじまないように）
+    if(im.style.willChange!=='auto'){im.getAnimations().forEach(x=>x.effect.getKeyframes().some(q=>q.transform)&&x.cancel());im.style.willChange='auto';W_.style.transform='none'}
+    for(const q of['left','top','width','height']){const v=n[q]+'px';if(im.style[q]!==v)im.style[q]=v}requestAnimationFrame(f);return}
+   const k=Math.min(1,Math.max(0,(t-t0)/(te-t0))),e=k*k*(3-2*k),z=n.width/g.width,s=1+(z-1)*e,x=(n.left-g.left*z)*e,y=(n.top-g.top*z)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*g.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f);T.push(new Promise(r=>setTimeout(r,te-t0+50)))}}
  if(im&&!now)T.push(owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(200),fill:'forwards'})))
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(utsu!==U)return // 入れ替えた画面が描けてから、色を外す
  T.push(owaru((N||K).animate([{opacity:1},{opacity:0}],{duration:hayasa(a?320:380),easing:'ease-out',fill:'forwards'})))
