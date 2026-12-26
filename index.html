@@ -982,7 +982,8 @@ onhashchange=()=>{
  // 入口との行き来は、すぐ次の扉を押せるように軽いフェードだけにする
  if(!a&&!b){route();if(document.body.classList.contains('lobby'))$('hall').animate([{opacity:0},{opacity:1}],320);return}
  if(b&&!a&&!(b==='taiketsu'&&!dueled)&&!(b==='eternal-oath'&&!invited))old=frameEl(b);else if(a&&!b)old=coverEl()
- if(WK&&!(a&&b)&&(a?beya(to):beya(from)))return utsusu(a,b,old)
+ const chigau=betsu(a||b);if(chigau&&!(a&&b))old=null
+ if((WK||chigau)&&!(a&&b)&&(a?beya(to):beya(from)))return utsusu(a,b,old)
  if(old)old.style.viewTransitionName='cover'
  const t=document.startViewTransition(async()=>{
   if(old)old.style.viewTransitionName=''
@@ -1840,10 +1841,12 @@ const KYOKU={hall:'bgm-hall.m4a',isekai:'bgm-isekai.m4a',mystery:'bgm.mp3',trpg:
 // ここでは自前で動かす：ページの色でひと呼吸おおい、その下で入れ替え、絵だけを額と表紙の間で運ぶ
 const WK=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent),beya=h=>rooms.includes(h.split('/')[0]);let utsu=null
 const kamiiro=slug=>{try{for(const s of $('paperCSS').sheet.cssRules)if(s.selectorText?.replace(/["']/g,'')==='[data-work='+slug+']'){const v=s.style.getPropertyValue('--bg').trim();if(v)return v}}catch{}return''}
+// 額の絵と作品ページの表紙が別の絵の作品（正方形と横長など）。同じ絵として運ぶと残像になるので、運ばずに切り替える
+const betsu=slug=>{const w=catalog.find(w=>w.slug===slug),m=/class="(?:cover|pair)[^]*?data-src="([^"]+)"/.exec(pages[slug]||'');return!!(w&&m&&fileURL(m[1])!==w.image)}
 async function utsusu(a,b,old){
  const U=utsu={sumi:false,cut(){if(utsu!==U)return;utsu=null;yasumi=Math.max(0,yasumi-1);if(now)now.style.visibility='';L.remove()}};let now=null;yasumi++
  const L=document.createElement('div'),K=document.createElement('div');L.popover='manual';L.setAttribute('aria-hidden','true')
- L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;background:'+(b&&kamiiro(b)||getComputedStyle(document.body).backgroundColor);L.append(K);document.body.append(L);L.showPopover()
+ L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;background:'+(kamiiro(b||a)||'#120b06');L.append(K);document.body.append(L);L.showPopover()
  const hayasa=t=>t*slow,owaru=x=>x.finished.catch(()=>{});let r0=null,im=null
  if(old){r0=old.getBoundingClientRect();im=new Image;im.src=works.concat(catalog).find(w=>w.slug===(a||b)).image;im.style.cssText=`position:absolute;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;object-fit:cover;transform-origin:0 0;will-change:transform`;const t=old.closest('.cover,.pair')&&story.querySelector('.cover img[data-src],.pair img[data-src]');if(t)im.src=t.currentSrc||t.src;await im.decode().catch(()=>{});if(utsu!==U)return;L.append(im)}
  const W_=document.createElement('div');W_.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0';if(im){L.append(W_);W_.append(im)}
@@ -1855,7 +1858,11 @@ async function utsusu(a,b,old){
  // 運んでいる途中で額の場所が変わっても（iPhoneのバーの出入りなど）、いまの場所へ着くように寄せ続ける
  const tsui=(r,t1)=>{const t0=performance.now(),f=t=>{if(utsu!==U||!now)return;const q=now.getBoundingClientRect(),k=Math.min(1,Math.max(0,(t-t0)/(t1-t0))),e=k*k*(3-2*k),s=1+(q.width/r.width-1)*e,x=(q.left-r.left*q.width/r.width)*e,y=(q.top-r.top*q.width/r.width)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*r.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f)}
  const T=[owaru(K.animate([{opacity:1},{opacity:0}],{duration:hayasa(420),easing:'ease',fill:'forwards'}))]
- if(im){now=b?coverEl():frameEl(a);if(now){const r=now.getBoundingClientRect();now.style.visibility='hidden';tsui(r,performance.now()+hayasa(560));T.push(owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${r.width/r0.width},${r.height/r0.height})`}],{duration:hayasa(560),easing:'cubic-bezier(.4,0,.12,1)',fill:'forwards'})))}else im.animate([{opacity:1},{opacity:0}],{duration:hayasa(300),fill:'forwards'})}
+ if(im){now=b?coverEl():frameEl(a);{const q=now?.getBoundingClientRect();if(q&&Math.abs(q.width/q.height*r0.height/r0.width-1)>.015)now=null} // 縦横比が違うときは、引き伸ばさずその場で消す
+  if(now){const r=now.getBoundingClientRect();now.style.visibility='hidden'
+  // 縁のぼけた表紙へ運ぶときは、運ぶ絵の縁も同じようにぼかす
+  if(b)for(let e=now;e&&e!==story;e=e.parentElement){const z=getComputedStyle(e),m=z.maskImage||z.webkitMaskImage;if(m&&m!=='none'&&Math.abs(e.getBoundingClientRect().width-r.width)<2){for(const k of['Image','Size','Position','Repeat','Composite'])if(z['mask'+k])im.style['mask'+k]=z['mask'+k];break}}
+  tsui(r,performance.now()+hayasa(560));T.push(owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-r0.left}px,${r.top-r0.top}px) scale(${r.width/r0.width},${r.height/r0.height})`}],{duration:hayasa(560),easing:'cubic-bezier(.4,0,.12,1)',fill:'forwards'})))}else im.animate([{opacity:1},{opacity:0}],{duration:hayasa(300),fill:'forwards'})}
  await Promise.all(T);if(utsu!==U)return;if(now)now.style.visibility=''
  // 運んできた絵は、額の絵と重ねたまま薄れさせる
  if(im&&now)await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(160),easing:'linear',fill:'forwards'}));U.cut()
