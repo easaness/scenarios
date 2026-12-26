@@ -1992,13 +1992,13 @@ modal.addEventListener('close',()=>$('content').style.minHeight='')
 // Xは、投稿の絵を「別のアドレスの画像ファイル」からしか読まない。s フォルダ（作品ごとのカード）があれば、そのリンクで絵が自動で出る。
 // なければ：// スマホ：共有の画面に表紙と文を渡す。パソコン：文の入った投稿画面を開く
 {const MOTO=document.querySelector('meta[property="og:url"]').content,yubi=()=>matchMedia('(pointer:coarse)').matches;let jun=null
- const bun=slug=>{const w=catalog.find(w=>w.slug===slug),m=MEYASU[slug],en=lang==='en',y=s=>en?toEn(s)||s:s;return y(w.name).replace(/\s+/g,' ').trim()+(m?'\n'+[m[3],m[4]].filter(Boolean).map(y).join(en?', ':'　'):'')}
+ const bun=slug=>{const w=catalog.find(w=>w.slug===slug),n=w.name.replace(/\s+/g,' ').trim(),k=cats[w.category];return lang==='en'?(toEn(k)||k)+' “'+(toEn(w.name)||n)+'”':(k==='マダミス'?'マーダーミステリー':k)+'「'+n+'」'}
  const e_=async(slug,kata)=>{const i=story.querySelector('.cover img[data-src],.pair img[data-src]');if(!i)return null;await i.decode().catch(()=>{});if(!i.naturalWidth)return null;const k=Math.min(1,1600/i.naturalWidth),v=document.createElement('canvas');v.width=Math.round(i.naturalWidth*k);v.height=Math.round(i.naturalHeight*k);const c=v.getContext('2d');if(kata==='image/jpeg'){c.fillStyle='#fff';c.fillRect(0,0,v.width,v.height)}c.drawImage(i,0,0,v.width,v.height);return new Promise(r=>v.toBlob(r,kata,.92))}
  // 押したときにすぐ渡せるよう、ボタンが見えたら絵を用意しておく
  const youi=slug=>{if(jun?.slug!==slug){jun={slug,b:null};const j=jun;j.p=e_(slug,'image/jpeg').catch(()=>null).then(b=>j.b=b)}return jun}
  // カード用のページが置いてあるか。一度だけ確かめる
  const ARU={},aru=slug=>ARU[slug]??=fetch(new URL('s/'+slug,location.href.split('#')[0]),{method:'HEAD'}).then(r=>r.ok,()=>false)
- const osu=async slug=>{if(await Promise.race([aru(slug),new Promise(r=>setTimeout(r,1500,false))])){const X='https://x.com/intent/post?text='+encodeURIComponent(bun(slug)+'\n')+'&url='+encodeURIComponent(MOTO+'s/'+slug),n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X;return}
+ const osu=async slug=>{if(await Promise.race([aru(slug),new Promise(r=>setTimeout(r,1500,false))])){const X='https://x.com/intent/post?text='+encodeURIComponent(bun(slug)+'\n')+'&url='+encodeURIComponent(MOTO+'s/'+slug+'?v=2'),n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X;return}
   const u=MOTO+'#story/'+slug,t=bun(slug),j=yubi()?youi(slug):{},X='https://x.com/intent/post?text='+encodeURIComponent(t+'\n')+'&url='+encodeURIComponent(u)
   if(yubi()&&navigator.canShare&&j.b){const d={files:[new File([j.b],slug+'.jpg',{type:'image/jpeg'})],text:t+'\n'+u};if(navigator.canShare(d))try{return await navigator.share(d)}catch(e){if(e.name==='AbortError')return}}
   const n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X}
