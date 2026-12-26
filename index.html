@@ -1850,8 +1850,9 @@ const nenE=slug=>inView(document.querySelector('#nenpyo .saku[href="#story/'+slu
 async function utsusu(a,b,old,nen){
  const slug=a||b,w=catalog.find(w=>w.slug===slug),chigau=betsu(slug),hyoshi=(m=>m?fileURL(m[1]):w.image)(/class="(?:cover|pair)[^]*?data-src="([^"]+)"/.exec(pages[slug]||''))
  const key=(b?'s'+slug:nen?'n'+slug:'f'+w.category)+innerWidth,U=utsu={sumi:false,cut(){if(utsu!==U)return;utsu=null;yasumi=Math.max(0,yasumi-1);if(now)now.style.visibility='';L.remove()}};let now=null;yasumi++
+ const kurai=slug==='douka'&&!bright // 明かりの消えた作品。運んでいる間も、はじめから同じ暗がりの中で
  const L=document.createElement('div'),K=document.createElement('div'),W_=document.createElement('div');L.popover='manual';L.setAttribute('aria-hidden','true')
- L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;opacity:0;background:'+(kamiiro(slug)||'#120b06');W_.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0';L.append(K,W_);document.body.append(L);L.showPopover()
+ L.style.cssText='position:fixed;inset:0;width:100vw;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;overflow:hidden';K.style.cssText='position:absolute;inset:0;opacity:0;background:'+(a?'#0d0604':kurai?'#01050c':kamiiro(slug)||'#120b06');W_.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0';L.append(K,W_);document.body.append(L);L.showPopover()
  const hayasa=t=>t*slow,owaru=x=>x.finished.catch(()=>{}),R=r=>({left:r.left,top:r.top,width:r.width,height:r.height}),kaeru=(r,s)=>({left:r.left+r.width*(1-s)/2,top:r.top+r.height*(1-s)/2,width:r.width*s,height:r.height*s})
  const osameru=(r,q)=>{const h=Math.min(r.height,r.width/q),v=h*q;return{left:r.left+(r.width-v)/2,top:r.top+(r.height-h)/2,width:v,height:h}} // 縦横比 q のまま r の中に収める
  const fun=(b&&b==='eternal-oath'&&!invited)||(b==='taiketsu'&&!dueled);let im=null,s0,g,q=1,t1=0
@@ -1865,6 +1866,7 @@ async function utsusu(a,b,old,nen){
  // 同じ絵がその場にあるときはそのまま動き出し、ないときは色の上にすぐ浮かび上がらせる
  const onaji=im&&old&&!chigau,tobu=r=>{t1=performance.now()+hayasa(600);return owaru(im.animate([{transform:'none'},{transform:`translate(${r.left-s0.left}px,${r.top-s0.top}px) scale(${r.width/s0.width})`}],{duration:hayasa(600),easing:'cubic-bezier(.35,0,.15,1)',fill:'forwards'}))}
  if(im&&!onaji)im.animate([{opacity:0},{opacity:1}],{duration:hayasa(110),delay:hayasa(a?115:75),fill:'both'})
+ let D=null;if(kurai&&b&&im){const f=g||s0;D=document.createElement('div');D.className='dark';D.style.cssText='view-transition-name:none;opacity:0;--x:'+innerWidth*.5+'px;--y:'+Math.min(innerHeight*.6,f.top+f.width*.3)+'px';L.append(D);D.animate([{opacity:0},{opacity:1}],{duration:hayasa(120),easing:'ease-out',fill:'forwards'})}
  const T=[];if(im&&g)T.push(tobu(g))
  await owaru(K.animate([{opacity:0},{opacity:1}],{duration:hayasa(170),easing:'ease-out',fill:'forwards'}));if(utsu!==U)return
  U.sumi=true;route();view.getAnimations().forEach(x=>x.cancel())
@@ -1876,9 +1878,10 @@ async function utsusu(a,b,old,nen){
   const t0=performance.now(),te=Math.max(t1,t0+hayasa(180)),f=t=>{if(utsu!==U||!now)return;const n=now.getBoundingClientRect(),k=Math.min(1,Math.max(0,(t-t0)/(te-t0))),e=k*k*(3-2*k),z=n.width/g.width,s=1+(z-1)*e,x=(n.left-g.left*z)*e,y=(n.top-g.top*z)*e;W_.style.transform=Math.abs(x)+Math.abs(y)+Math.abs(s-1)*g.width<.05?'none':`translate(${x}px,${y}px) scale(${s})`;requestAnimationFrame(f)};requestAnimationFrame(f);T.push(new Promise(r=>setTimeout(r,te-t0)))}}
  if(im&&!now)T.push(owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(200),fill:'forwards'})))
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(utsu!==U)return // 入れ替えた画面が描けてから、色を外す
- T.push(owaru(K.animate([{opacity:1},{opacity:0}],{duration:hayasa(380),easing:'ease-out',fill:'forwards'})))
- await Promise.all(T);if(utsu!==U)return;if(now){now.style.visibility=''
-  await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(160),easing:'linear',fill:'forwards'}))}U.cut()
+ T.push(owaru(K.animate([{opacity:1},{opacity:0}],{duration:hayasa(a?300:380),easing:'ease-out',fill:'forwards'})))
+ await Promise.all(T);if(utsu!==U)return;if(now){now.style.visibility='';
+  await owaru(im.animate([{opacity:1},{opacity:0}],{duration:hayasa(160),easing:'linear',fill:'forwards'}))
+  if(D&&utsu===U)await owaru(D.animate([{opacity:1},{opacity:0}],{duration:hayasa(180),easing:'linear',fill:'forwards'}))}U.cut()
 }
 {const r=route;route=function(){if(utsu&&!utsu.sumi)utsu.cut();r()}}
 
