@@ -434,9 +434,11 @@ dialog.tora .tojiru{position:absolute;z-index:2;right:calc(12px + env(safe-area-
 dialog.tora .tojiru svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 dialog.tora .tojiru:hover{background:#0a0d11cc}dialog.tora .tojiru:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style><style>
-.wakeru{text-align:center;padding:0 var(--pad) clamp(40px,5vw,64px)}
-.wakeru button{font:inherit;font-size:15px;line-height:1.5;color:var(--fg);background:none;border:0;padding:0 .8em;min-height:46px;cursor:pointer;opacity:.78;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.wakeru button:hover{opacity:1}.wakeru button:focus-visible{outline:2px solid currentColor;outline-offset:2px;opacity:1}
+.wakeru{text-align:center;padding:clamp(8px,1.5vw,20px) var(--pad) clamp(56px,6vw,84px)}
+.wakeru button{font:inherit;font-size:17px;line-height:1.5;letter-spacing:.04em;color:var(--ji,#111);background:var(--fg);border:0;border-radius:2px;padding:.4em 2.2em;min-width:min(320px,100%);min-height:60px;cursor:pointer;transition:transform .16s ease-out}
+.wakeru button:active{transform:translateY(2px)}
+@media(hover:hover){.wakeru button:hover{transform:translateY(-2px)}.wakeru button:active{transform:translateY(1px)}}
+.wakeru button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 </style><style>
 .frame[data-y]:before{content:attr(data-y);position:absolute;left:-30px;right:-30px;bottom:calc(100% + 40px);text-align:center;font:500 38px/1 "LS En","EB Garamond",Georgia,serif;letter-spacing:.1em;text-indent:.1em;color:#e2c48a;text-shadow:0 1px 2px #000c;pointer-events:none}
 .frame[data-y="制作中"]:before{font-family:"LS Mincho","Yu Mincho","Hiragino Mincho ProN",serif;font-size:31px;letter-spacing:.16em;text-indent:.16em;bottom:calc(100% + 42px)}
@@ -2004,6 +2006,8 @@ modal.addEventListener('close',()=>$('content').style.minHeight='')
   const n=window.open(X,'_blank');if(n)n.opener=null;else location.href=X}
  const r=route;route=function(){r();const s=work(),o=story.querySelector('.others');if(!s||!o||story.querySelector('.wakeru')||/非公開/.test(catalog.find(w=>w.slug===s)?.status))return
   const d=document.createElement('div');d.className='wakeru';d.innerHTML='<button type="button">この作品をXでシェア</button>';d.firstChild.onclick=e=>{e.stopPropagation();osu(s)};o.before(d)
+  // 文字の色は、そのページの地の色に合わせる
+  let g='';for(let x=d;x&&!g;x=x.parentElement){const b=getComputedStyle(x).backgroundColor;if(!/, 0\)$|transparent/.test(b))g=b}if(g)d.style.setProperty('--ji',g)
   new IntersectionObserver((L,O)=>{if(L.some(x=>x.isIntersecting)){O.disconnect();aru(s);if(yubi())youi(s)}},{rootMargin:'300px'}).observe(d)}
  if(work())route()}
 
