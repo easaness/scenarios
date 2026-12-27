@@ -79,22 +79,19 @@
    const k=[],n=7;for(let j=0;j<n;j++){const v=j%2?.28+rn()*.3:.8+rn()*.2;k.push({opacity:v*u,transform:`scale(${.72+v*.38})`})}k.push(k[0]);q.animate(k,{duration:14000+rn()*12000,delay:-rn()*26000,iterations:Infinity,easing:'ease-in-out'})}}
  okeru();hoshizora();addEventListener('resize',okeru);addEventListener('resize',hoshizora)
  const matsu=ms=>new Promise(r=>setTimeout(r,ms))
- // 外観の曲。ブラウザは一度押されるまで音を出せないので、はじめの一押しで曲を流し、次に扉を押すと入る
- // （曲がもう流れているとき、BGMを止めている人、作品などへ直接来た人は、一押しで入る）
- window.SOTO=/^(#hall)?$/.test(location.hash);let osita=false,ongaku=false;const kiku=(()=>{try{return localStorage.getItem('los-bgm')!=='off'}catch{return true}})()&&/^(#hall)?$/.test(location.hash)
- const osu_=e=>{if(!window.GENKAN||e.type==='keydown'&&!['Enter',' '].includes(e.key))return;const on=typeof bgmOn!=='undefined'&&bgmOn;ongaku=kiku&&!osita&&!on;osita=true}
- addEventListener('pointerdown',osu_,true);addEventListener('keydown',osu_,true)
+ // 扉を押してから広間に着くまでは、外観の曲（bgm-soto.m4a）が流れる
+ window.SOTO=/^(#hall)?$/.test(location.hash)
  // 扉の角度。いまの角度から目標の角度へ動かす
  const ima=()=>Math.acos(Math.min(1,new DOMMatrix(getComputedStyle(TO[0]).transform).m11))*180/Math.PI
  const kado=(d,ms,ez='cubic-bezier(.3,0,.2,1)')=>{const a=ima();TO.forEach((t,i)=>{const s=i?-1:1;t.getAnimations().forEach(x=>x.cancel());t.animate([{transform:`rotateY(${a*s}deg)`},{transform:`rotateY(${d*s}deg)`}],{duration:ms,easing:ez,fill:'forwards'})})}
  let ake=false,tm;const sukima=v=>{if(!dozo||haitta||v===ake)return;ake=v;clearTimeout(tm);kado(v?26:0,v?520:460);if(v)N_.style.opacity=1;else tm=setTimeout(()=>{N_.style.opacity=0},330)}
  for(const n of['pointerenter','pointermove'])B.addEventListener(n,e=>{if(e.pointerType!=='touch')sukima(true)});B.addEventListener('pointerleave',()=>sukima(false))
- B.addEventListener('focus',()=>{if(B.matches(':focus-visible'))sukima(true)});B.addEventListener('blur',()=>sukima(false));B.addEventListener('click',e=>{if(!dozo)return;if(ongaku){ongaku=false;sukima(true);return}hairu(e)})
+ B.addEventListener('focus',()=>{if(B.matches(':focus-visible'))sukima(true)});B.addEventListener('blur',()=>sukima(false));B.addEventListener('click',e=>{if(!dozo)return;hairu(e)})
  // 扉のほかの場所を押したときは、扉が少し開いて、入る場所を知らせる
  G.addEventListener('click',e=>{if(B.contains(e.target)||!dozo||haitta)return;sukima(true);setTimeout(()=>{if(!B.matches(':hover'))sukima(false)},900)})
  // 灯りは、読み込みの終わりぎわ（部屋の絵が届いたとき）につけ始める。扉は、読み込みが終わりしだい押せる
  let tomo_=false;const tomosu=async()=>{if(tomo_)return;tomo_=true;await matsu(Math.max(0,350-performance.now()));G.classList.add('tomo');await matsu(1020);G.querySelectorAll('.kesu').forEach(e=>e.remove())}
- const hiraku=()=>{tomosu();kumu();setTimeout(()=>{if(!haitta)kumu()},900);dozo=true;G.classList.add('dozo');B.removeAttribute('aria-disabled');if(matchMedia('(hover:hover)').matches&&B.matches(':hover'))sukima(true)}
+ const hiraku=()=>{tomosu();kumu();setTimeout(()=>{if(!haitta)kumu()},900);dozo=true;G.classList.add('dozo');if(window.SOTO&&bgm.paused){bgm.preload='auto';bgm.load()};B.removeAttribute('aria-disabled');if(matchMedia('(hover:hover)').matches&&B.matches(':hover'))sukima(true)}
  // 扉の奥の床・天井・横の壁（m で組む）
  const U=60,heya=(R,V,X,Xl,h,hk)=>{ /* R 奥行き、X 床の半分の幅、Xl 広間の半分の幅、h 天井、hk 壁の高さ */ const D=document.createElement('div');D.className='gheya';const bs=[]
   // 床：広間の絵の床を、止まる位置から見てぴったり重なるように敷く。手前の足りないぶんは折り返す
@@ -119,7 +116,7 @@
  let oku;const ichi=()=>document.querySelector('.panorama .pano')?.getBoundingClientRect().left|0,kumu=()=>{if(oku&&oku.W===W&&oku.H===H&&oku.x===ichi())return;const robi=/^(#hall)?$/.test(location.hash)&&document.body.classList.contains('lobby');let yk=ey+130;if(robi)try{const d=document.querySelector('.panorama .pano').getBoundingClientRect();yk=d.top+.8016*d.height}catch{}
   const pm=Math.max(30,yk-ey)/1.3,V=S*1.25/pm,R=V+1.2;let D,b;if(robi)try{const pr=document.querySelector('.panorama .pano').getBoundingClientRect(),Hk=yk-pr.top;[D,b]=heya(R,V,(W/2+Math.max(.36*W,320))/pm,W/2/pm,(ey-yk+Hk)/pm,Hk/pm)}catch(e){console.warn(e)}
   oku={W,H,x:ichi(),pm,V,R,D,b}}
- const hairu=async ev=>{if(!dozo||haitta)return;haitta=true;clearTimeout(tm);removeEventListener('resize',okeru);removeEventListener('resize',hoshizora);try{doorSound()}catch{}setTimeout(()=>{window.SOTO=false;try{KYOKU_()}catch{}},1500)
+ const hairu=async ev=>{if(!dozo||haitta)return;haitta=true;clearTimeout(tm);removeEventListener('resize',okeru);removeEventListener('resize',hoshizora);try{doorSound()}catch{}setTimeout(()=>{window.SOTO=false;try{KYOKU_()}catch{}},2900)
   const P=S*1.25,robi=/^(#hall)?$/.test(location.hash)&&document.body.classList.contains('lobby'),M=document.getElementById('museum'),bc=document.body.classList
   kumu();const {pm,V,R,D:HD,b:HB}=oku,D0=R+KY[0],N=90,ms=3400,am=S/HABA
   const HI=document.createElement('div'),tr=document.createElement('div');HI.className='z';tr.className='terasu';HI.append(tr);s_(HI,{left:L,top:T,width:S,height:S,transformOrigin:`${mx*100}% ${ME*100}%`});s_(tr,{left:x0*S-2,top:y0*S-2,width:ow+4,height:oh+4});N_.style.transition='none';N_.style.opacity=0
@@ -1896,7 +1893,7 @@ setLang(first==='en'?'en':'ja');document.documentElement.classList.remove('enwai
 // ブラウザは操作の前に音を出せないので、最初に触れたときに流し始める。止めた人には、次に開いたときも流さない
 {let want=true;try{want=localStorage.getItem('los-bgm')!=='off'}catch{}
  const EV=['pointerup','click','keydown','touchend'],stop=()=>EV.forEach(n=>removeEventListener(n,first,true))
- async function first(e){if(e?.target?.closest?.('#sound,.bgm'))return stop();if(bgmOn)return;if(e?.type==='keydown'&&['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key))return
+ async function first(e){if(e?.target?.closest?.('#sound,.bgm'))return stop();if(bgmOn||window.GENKAN&&!e?.target?.closest?.('#genkan.dozo .osu'))return;if(e?.type==='keydown'&&['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key))return
   await bgmToggle();if(bgmOn&&e)stop()}
  if(want){EV.forEach(n=>addEventListener(n,first,true));if(!document.hidden)first()}
  document.addEventListener('click',e=>{if(e.target.closest?.('#sound,.bgm'))try{localStorage.setItem('los-bgm',bgmOn?'on':'off')}catch{}})}
