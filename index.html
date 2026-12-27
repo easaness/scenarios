@@ -79,7 +79,7 @@
    const k=[],n=7;for(let j=0;j<n;j++){const v=j%2?.28+rn()*.3:.8+rn()*.2;k.push({opacity:v*u,transform:`scale(${.72+v*.38})`})}k.push(k[0]);q.animate(k,{duration:14000+rn()*12000,delay:-rn()*26000,iterations:Infinity,easing:'ease-in-out'})}}
  okeru();hoshizora();addEventListener('resize',okeru);addEventListener('resize',hoshizora)
  const matsu=ms=>new Promise(r=>setTimeout(r,ms))
- // 扉を押してから広間に着くまでは、外観の曲（bgm-soto.m4a）が流れる
+ // 外観の曲（bgm-soto.m4a）。ブラウザが許せば開いてすぐ、だめなら画面のどこかを押したときから、広間に着くまで流れる
  window.SOTO=/^(#hall)?$/.test(location.hash)
  // 扉の角度。いまの角度から目標の角度へ動かす
  const ima=()=>Math.acos(Math.min(1,new DOMMatrix(getComputedStyle(TO[0]).transform).m11))*180/Math.PI
@@ -1893,7 +1893,7 @@ setLang(first==='en'?'en':'ja');document.documentElement.classList.remove('enwai
 // ブラウザは操作の前に音を出せないので、最初に触れたときに流し始める。止めた人には、次に開いたときも流さない
 {let want=true;try{want=localStorage.getItem('los-bgm')!=='off'}catch{}
  const EV=['pointerup','click','keydown','touchend'],stop=()=>EV.forEach(n=>removeEventListener(n,first,true))
- async function first(e){if(e?.target?.closest?.('#sound,.bgm'))return stop();if(bgmOn||window.GENKAN&&!e?.target?.closest?.('#genkan.dozo .osu'))return;if(e?.type==='keydown'&&['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key))return
+ async function first(e){if(e?.target?.closest?.('#sound,.bgm'))return stop();if(bgmOn)return;if(e?.type==='keydown'&&['Escape','Tab','Shift','Control','Alt','Meta'].includes(e.key))return
   await bgmToggle();if(bgmOn&&e)stop()}
  if(want){EV.forEach(n=>addEventListener(n,first,true));if(!document.hidden)first()}
  document.addEventListener('click',e=>{if(e.target.closest?.('#sound,.bgm'))try{localStorage.setItem('los-bgm',bgmOn?'on':'off')}catch{}})}
